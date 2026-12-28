@@ -4,7 +4,7 @@ Three Python scripts move weekly punch records from CSV into Google Sheets, calc
 
 | Script | Reads | Writes |
 | --- | --- | --- |
-| `import_punches.py` | Most recently modified punch report in Downloads | Daily punch cells in a dated timesheet |
+| `import_punches.py` | Most recently modified punch report beside the script | Daily punch cells in a dated timesheet |
 | `weekly_hours.py` | Latest timesheet by week-ending date | Regular hours and overtime for Team A and Team B |
 | `payroll.py` | First three weekly tabs, in order | Gross pay, net pay and hours in the first payroll tab |
 
@@ -35,7 +35,7 @@ export PAYROLL_SHEET_URL='<payroll URL>'
 
 ### 1. Import punches
 
-Save a Monday–Saturday file such as `Punch_Report_2027-01-04_2027-01-09.csv` in `~/Downloads`. The script selects by modification time, so downloading an older report can target a past week. The first two lines are metadata. The remaining lines follow this format.
+Save a Monday–Saturday file such as `Punch_Report_2027-01-04_2027-01-09.csv` in the same folder as `import_punches.py`. The importer checks only that folder, even when launched from another directory. It selects the most recently modified `Punch_Report_*.csv` file. Editing an older report can therefore target a past week. The first two lines are metadata. The remaining lines follow this format.
 
 ```csv
 EMP F NAME,EMP L NAME,DATE,IN,OUT

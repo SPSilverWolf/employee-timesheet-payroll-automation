@@ -1,6 +1,7 @@
 """Exercise the three scripts with synthetic inputs and mocked Sheets access."""
 import os
 import runpy
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,13 +29,18 @@ class WorkflowTest(unittest.TestCase):
         time.get_all_values.return_value = [
             ["Name"], [name], [], [], ["", "Jan04"], ["Clock In"], ["Lunch"],
             ["Return"], ["Clock Out"], ["TOTAL HRS"], [""] * 5 + ["Total", "43"]]
-        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, "home", return_value=Path(tmp)):
-            folder = Path(tmp) / "Downloads"
-            folder.mkdir()
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            script = folder / "import_punches.py"
+            shutil.copyfile(Path(__file__).with_name(script.name), script)
+            older = folder / "Punch_Report_2027-01-11_2027-01-16.csv"
+            older.touch()
+            os.utime(older, (1, 1))
             (folder / "Punch_Report_2027-01-04_2027-01-09.csv").write_text(
                 "Sample report\nDemo\nEMP F NAME,EMP L NAME,DATE,IN,OUT\n"
                 "Alex,Example,01/04/2027,8:00 AM,4:00 PM\n")
-            runpy.run_path("import_punches.py")
+            result = runpy.run_path(str(script))
+            self.assertEqual(result["punch_file"], folder / "Punch_Report_2027-01-04_2027-01-09.csv")
         self.assertEqual(time.batch_update.call_args.args[0][-1]["values"], [["4:00 PM"]])
         tabs = [Mock(title=f"Team {letter} {title}") for letter in "CBA"]
         books["weekly"].worksheets.return_value = tabs

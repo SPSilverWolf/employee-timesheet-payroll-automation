@@ -14,6 +14,8 @@ SHEET_URL = os.environ["TIME_SHEET_URL"]
 
 BASE_DIR = Path(__file__).resolve().parent
 JSON_KEY_FILE = BASE_DIR / "service_account.json"
+
+
 def latest_report(folder):
     files = (path for path in folder.glob("Punch_Report_*.csv") if path.is_file())
     report = max(files, key=lambda path: (path.stat().st_mtime_ns, path.name), default=None)
@@ -28,7 +30,7 @@ def latest_report(folder):
     return report, week_title(start)
 
 
-punch_file, WORKSHEET_NAME = latest_report(Path.home() / "Downloads")
+punch_file, WORKSHEET_NAME = latest_report(BASE_DIR)
 print("Punch file:", punch_file.name)
 print("Worksheet name:", WORKSHEET_NAME)
 

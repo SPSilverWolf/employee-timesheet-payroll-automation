@@ -1,0 +1,11 @@
+.env*
+*.json
+*.pem
+*.key
+*.csv
+*.xlsx
+*.log
+.venv/
+.idea/
+__pycache__/
+.DS_Store
